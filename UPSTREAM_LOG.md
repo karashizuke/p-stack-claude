@@ -11,10 +11,25 @@
 - [eb55343](https://github.com/cursor/plugins/commit/eb55343ae3a4756eb49fee9367d1e870992414b4) docs(pstack): tighten statechart skill prose (#1389)
 - [4d5593e](https://github.com/cursor/plugins/commit/4d5593ed7f5d978ab643800443aad3d8c131d289) feat(pstack): add Lean 4 proof compilation to /statechart (#1366)
 
+### 追加
+
+- `/statechart` が Lean 4 の証明を読めるようになりました。`statechart FILE.lean THEOREM` で、補題の依存関係 (`lemmas.mmd`)、証明木 (`proof.mmd`)、監査レポート (`report.md`) を書き出します。`sorry`、エラー、未解決のゴール、ネイティブ計算、標準外の公理のどれかがあると、終了コードは 1 です (#1366)。
+- Lean 用の `--view` (補題やケースの表示名と見出しを変える) と `--tactics` (証明木の箱に tactic の行を出す) が入りました (#1366)。
+- Lean は `v4.34.1` 固定です。`LEAN_SYSROOT`、`PATH` 上の `lean` と `lake`、mise の順に探し、ほかのバージョンでは終了コード 2 で止まります。Lake パッケージでは `lake setup-file` が `.lake/` を書くので、一時フォルダにコピーしてから実行するよう SKILL.md に書かれています (#1389)。
+- テストは `test/lean-*.test.ts` の7ファイルと、`test/lean-corpus/` の10例です。
+
+### 変更
+
+- `statechart` の SKILL.md と `references/render.md` の文章を短くしました。CLI のフラグ、終了コード、CSS は変わっていません (#1389)。
+- README、`poteto-help` の対応表、`docs/guide/06-verify-and-ship.md` の `/statechart` の説明に Lean 4 が入りました。
+- 本家の version は 0.15.49 (#1366) を経て 0.15.50 (#1389) になりました。
+
 ### このフォークへの影響
 
-- バージョンは `0.15.50-k.1` にしました。
-- `plugin.json`、`.claude-plugin/plugin.json` の version の衝突は自動で解決しました。
+- 衝突は `plugin.json` と `.claude-plugin/plugin.json` の version だけで、`scripts/sync-upstream.sh --pr` が自動で解決しました。バージョンは `0.15.50-k.1` にしました。
+- ローカルの変更 (`hooks/`、`skills/deslop/`、`skills/setup-pstack/` の step 5) は本家の変更と重なっていません。
+- SessionStart フックが案内するコマンドに `/statechart` は入っていないので、フックは変えていません。
+- `statechart` のテストを Node 24.22.1 で実行しました。マージ前の `dc35184` は374件中、成功303件、失敗1件、スキップ70件でした。マージ後は491件中、成功402件、失敗1件、スキップ88件です。失敗はどちらも symlink 経由で launcher を起動する `test/cli.test.ts:159` で、11-21 の同期のときから続いています。増えたスキップは Lean や TLC のない環境では動かないテストで、本家の #1389 も同じ88件をスキップしています。
 
 ## 2026-11-25: cursor/plugins@41e4009 (0.15.46 → 0.15.48)
 
