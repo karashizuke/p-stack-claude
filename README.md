@@ -33,9 +33,51 @@ The plugin name stays `pstack` on purpose. The skills refer to each other as `ps
 | Branch | Contents | Edit by hand? |
 | --- | --- | --- |
 | `upstream` | An exact copy of `harness/pstack/claude-code`. `README.md` is renamed to `README.upstream.md`, and `UPSTREAM_COMMIT` holds the upstream SHA. | No. Only `scripts/sync-upstream.sh` writes it. |
-| `main` | `upstream`, plus this README, the sync log, the marketplace file, the sync script, and my local modifications. | Yes. |
+| `main` | `upstream`, plus this README, the sync log, the marketplace file, the sync script and its workflow, and my local modifications. | Yes. |
 
 ## Sync with upstream
+
+A GitHub Actions workflow, [`upstream-sync.yml`](./.github/workflows/upstream-sync.yml), runs `scripts/sync-upstream.sh --pr` every day at 21:23 UTC (06:23 JST). To run it now, open the **Actions** tab, select **Upstream sync**, and click **Run workflow**.
+
+When `harness/pstack/claude-code` has changed, the script does these steps:
+
+1. Commits the new upstream tree to the `upstream` branch and pushes it.
+2. Pushes a merge of `upstream` into `main` to a new branch, `sync/upstream-<sha>`. `main` does not change.
+3. Opens a PR to `main`, and closes older sync PRs that are still open.
+
+The merge commit also has these changes:
+
+- `version` in both `plugin.json` files is upstream's number plus `-k.1`. If upstream's number has not changed since the last sync, it is the next `-k.N`.
+- A new entry at the top of `UPSTREAM_LOG.md` gives the compare link, the upstream commits, the size of the change, and the conflicts. The entry has facts only.
+
+The script stops without a change when `main` already has the latest upstream commit, or when a PR for that commit exists in any state. A sync PR that you close does not come back the next day. The script never force-pushes, so it does not overwrite fixes that you push to a sync branch.
+
+To merge a sync PR:
+
+1. Complete the log entry. Say what upstream added, changed, fixed, and removed, and what that means for this fork: affected local modifications, and test results before and after the merge.
+2. Merge with **Create a merge commit**. Squash and rebase remove `upstream` from the history of `main`, and the next sync then merges the same upstream changes again.
+3. Run `/plugin marketplace update karashizuke-pstack` in Claude Code, or turn on auto-update for this marketplace.
+
+### Conflicts
+
+The script resolves a conflict in a `plugin.json` file when `main` changed only `version` in that file. Any other conflict stays in the merge commit as conflict markers. The PR then opens as a draft and lists the files. A draft PR cannot be merged until you mark it ready. If `main` changed more than `version` in a `plugin.json` file, the PR also lists that file, and you set `version` by hand.
+
+To fix the conflicts:
+
+```bash
+git fetch origin
+git switch sync/upstream-<sha>
+# fix the files that the PR lists
+git commit -am "Resolve conflicts with upstream"
+git push origin sync/upstream-<sha>
+gh pr ready
+```
+
+### Run it locally
+
+`scripts/sync-upstream.sh --pr` does the same steps from your clone. It needs `gh`, signed in to an account that can push to this repo.
+
+Without `--pr`, the script only commits the latest upstream tree to your local `upstream` branch. It prints the compare URL, the upstream commits, and the size of the change. It exits with no commit when `harness/pstack/claude-code` has not changed. Then merge by hand:
 
 ```bash
 scripts/sync-upstream.sh   # commits the latest upstream tree to the `upstream` branch
@@ -44,11 +86,13 @@ git merge upstream         # on main; resolve conflicts if any
 git push origin main upstream
 ```
 
-Then run `/plugin marketplace update karashizuke-pstack` in Claude Code, or turn on auto-update for this marketplace.
+To read upstream from another clone of cursor/plugins, set `UPSTREAM_REPO` to its path or URL.
 
-The script exits with no commit when `harness/pstack/claude-code` has not changed. Otherwise it prints the compare URL, the upstream commits, and the size of the change, which are the raw material for the log entry.
+### Repository settings
 
-Each log entry says what upstream added, changed, fixed, and removed, and what that means for this fork: conflicts, affected local modifications, and test results before and after the merge.
+The workflow opens PRs with the built-in `GITHUB_TOKEN`. By default, that token cannot create PRs. In **Settings** > **Actions** > **General**, under **Workflow permissions**, select **Allow GitHub Actions to create and approve pull requests**. Without this setting, the workflow fails at `gh pr create`.
+
+GitHub disables scheduled workflows in a public repo after 60 days without repository activity. If that happens, open the **Actions** tab, select **Upstream sync**, and click **Enable workflow**.
 
 ## Making changes
 
