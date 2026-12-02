@@ -4,6 +4,18 @@
 
 これより前の同期は記録していません。
 
+## 2026-12-02: cursor/plugins@398a438 (0.15.48 → 0.15.50)
+
+差分は [41e4009...398a438](https://github.com/cursor/plugins/compare/41e400932eca14f289e7db717a70455256b6d388...398a4386fc824cb5e5aa538b156fccc93c73857a) です。このツリーに触れた commit は2件 (#1366, #1389) で、変更は98ファイル (+14650 / -96) です。
+
+- [eb55343](https://github.com/cursor/plugins/commit/eb55343ae3a4756eb49fee9367d1e870992414b4) docs(pstack): tighten statechart skill prose (#1389)
+- [4d5593e](https://github.com/cursor/plugins/commit/4d5593ed7f5d978ab643800443aad3d8c131d289) feat(pstack): add Lean 4 proof compilation to /statechart (#1366)
+
+### このフォークへの影響
+
+- バージョンは `0.15.50-k.1` にしました。
+- `plugin.json`、`.claude-plugin/plugin.json` の version の衝突は自動で解決しました。
+
 ## 2026-11-25: cursor/plugins@41e4009 (0.15.46 → 0.15.48)
 
 差分は [aaeb0ea...41e4009](https://github.com/cursor/plugins/compare/aaeb0ea3a0584995aa8f55ce44c6c5259414b896...41e400932eca14f289e7db717a70455256b6d388) です。このツリーに触れた commit は2件 (#1324, #1326) で、変更は6ファイル (+28 / -2) です。
