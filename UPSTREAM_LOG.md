@@ -4,6 +4,17 @@
 
 これより前の同期は記録していません。
 
+## 2026-12-04: cursor/plugins@aa9d1df (0.15.50 → 0.15.51)
+
+差分は [398a438...aa9d1df](https://github.com/cursor/plugins/compare/398a4386fc824cb5e5aa538b156fccc93c73857a...aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb) です。このツリーに触れた commit は1件 (#1422) で、変更は8ファイル (+76 / -12) です。
+
+- [aa9d1df](https://github.com/cursor/plugins/commit/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb) feat(pstack): add /no-prose skill, eval playbook controls, and /reframe recipe (#1422)
+
+### このフォークへの影響
+
+- バージョンは `0.15.51-k.1` にしました。
+- `plugin.json`、`.claude-plugin/plugin.json` の version の衝突は自動で解決しました。
+
 ## 2026-12-02: cursor/plugins@398a438 (0.15.48 → 0.15.50)
 
 差分は [41e4009...398a438](https://github.com/cursor/plugins/compare/41e400932eca14f289e7db717a70455256b6d388...398a4386fc824cb5e5aa538b156fccc93c73857a) です。このツリーに触れた commit は2件 (#1366, #1389) で、変更は98ファイル (+14650 / -96) です。
